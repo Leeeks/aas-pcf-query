@@ -1119,7 +1119,7 @@ class TestOfflineIntegrityAndExecutable:
         """
         Verifies both explicitly reported complex article numbers in Offline Mode
         (direct lookup, Single Query, Batch Query, short & long formats) and validates
-        round-trip normalization across all 15,168 embedded records.
+        round-trip normalization across all 15,808 embedded records.
         """
         from offline_pcf_data import EMBEDDED_PCF_DATA
 
@@ -1178,8 +1178,8 @@ class TestOfflineIntegrityAndExecutable:
         assert float(df_out.loc[0, COL_PCF]) == pytest.approx(pcf1_exp, rel=1e-12)
         assert float(df_out.loc[1, COL_PCF]) == pytest.approx(pcf2_exp, rel=1e-12)
 
-        # 4. Complete 15,168-record embedded dataset round-trip check
-        assert len(EMBEDDED_PCF_DATA) == 15168
+        # 4. Complete 15,808-record embedded dataset round-trip check
+        assert len(EMBEDDED_PCF_DATA) == 15808
         # Verify updated 2026 entries and worst-case resolved conflicts (2026 & 2026 update)
         for art_q, exp_pcf in [
             ("0231-0102/0026-0000", 0.03826780869744889),
@@ -1194,6 +1194,9 @@ class TestOfflineIntegrityAndExecutable:
             ("0250-0099/Z000-0711", 0.02746617557469977),
             ("0250-0703", 0.0979460960999337),
             ("0873-0902", 9.988628255599307),
+            ("0721-0103/0026-0000", 0.05765492639774324),
+            ("0721-0146/0001-0000/1N01-0000", 0.04568554877506784),
+            ("721-146/001-000/1N01-0000", 0.04568554877506784),
         ]:
             res_q = get_offline_pcf_result(art_q)
             assert res_q["pcf"] == pytest.approx(exp_pcf, rel=1e-12)
@@ -1735,11 +1738,12 @@ xmlns="http://www.w3.org/TR/REC-html40">
                 "0231-0211/0026-0000",
                 "0250-0703",
                 "0873-0902",
+                "0721-0146/0001-0000/1N01-0000",
                 "999-999",
             ],
             "Comment": [
                 "short 412", "long 412", "short 2411", "PW25 00200", "PW25 0100",
-                "new 2026 entry", "updated 2026 worst-case", "new 2026 update worst-case", "new 0873", "unknown",
+                "new 2026 entry", "updated 2026 worst-case", "new 2026 update worst-case", "new 0873", "new 0721 1N01", "unknown",
             ],
         })
         df_in.to_excel(test_in, index=False)
@@ -1834,6 +1838,7 @@ xmlns="http://www.w3.org/TR/REC-html40">
             "231-211/026-000",
             "250-703",
             "873-902",
+            "721-146/001-000/1N01-0000",
             "999-999",
         ]
         assert float(df_res.loc[0, COL_PCF]) == pytest.approx(0.0116)
@@ -1843,8 +1848,9 @@ xmlns="http://www.w3.org/TR/REC-html40">
         assert float(df_res.loc[6, COL_PCF]) == pytest.approx(0.3079674594789625, rel=1e-12)
         assert float(df_res.loc[7, COL_PCF]) == pytest.approx(0.0979460960999337, rel=1e-12)
         assert float(df_res.loc[8, COL_PCF]) == pytest.approx(9.988628255599307, rel=1e-12)
-        assert df_res.loc[9, COL_PCF] == "Not yet available"
-        assert df_res.loc[9, COL_PCF_UNIT] == ""
+        assert float(df_res.loc[9, COL_PCF]) == pytest.approx(0.04568554877506784, rel=1e-12)
+        assert df_res.loc[10, COL_PCF] == "Not yet available"
+        assert df_res.loc[10, COL_PCF_UNIT] == ""
 
         dnd_rep = json.loads(report_json.read_text(encoding="utf-8"))
         assert dnd_rep["status"] == "ok"

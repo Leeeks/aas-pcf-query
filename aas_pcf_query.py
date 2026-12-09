@@ -170,7 +170,7 @@ _RE_VARIANT_NUMERIC = re.compile(
 )
 # Kunden-/Sonder-Varianten-Block (nach '/'): z. B. K010-2937, K000-0001, K000-002, Z000-1809, Z000-046
 _RE_VARIANT_KZ = re.compile(
-    r"^[A-Za-z]\d{3}-\d{3,4}(?:_[A-Za-z0-9]+)?$"
+    r"^(?=[A-Za-z0-9]*[A-Za-z][A-Za-z0-9]*-)(?=[A-Za-z0-9]*\d[A-Za-z0-9]*-)[A-Za-z0-9]{4}-\d{3,4}(?:_[A-Za-z0-9]+)?$"
 )
 # Komplexer alphanumerischer Varianten-Block nach '/': z. B. 000-00200PW25-000 oder 0000-00200PW25-0000
 _RE_VARIANT_COMPLEX = re.compile(
